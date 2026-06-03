@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicalTrials.gov - Buscador</title>
+<link rel="shortcut icon" href="https://cedirssf.com/wp-content/uploads/2025/09/cropped-PNGG-LOGO-2-e1757354924472-32x32.png" type="image/x-icon">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #222; line-height: 1.5; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 1.5rem; margin-bottom: 8px; color: #1a56db; }
+  .subtitle { color: #666; margin-bottom: 20px; font-size: 0.9rem; }
+  .search-box { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 24px; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .field { flex: 1; min-width: 200px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 600; color: #555; margin-bottom: 4px; }
+  .field input, .field select { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.9rem; }
+  .field input:focus, .field select:focus { outline: none; border-color: #1a56db; box-shadow: 0 0 0 3px rgba(26,86,219,.15); }
+  .help { font-size: 0.75rem; color: #888; margin-top: 2px; }
+  button { background: #1a56db; color: #fff; padding: 10px 28px; border: none; border-radius: 8px; font-size: 0.95rem; cursor: pointer; font-weight: 600; }
+  button:hover { background: #1648c0; }
+  .results-info { font-size: 0.85rem; color: #666; margin-bottom: 16px; }
+  .study-card { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.08); margin-bottom: 12px; }
+  .study-card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .study-card h3 a { color: #1a56db; text-decoration: none; }
+  .study-card h3 a:hover { text-decoration: underline; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .tag { background: #eef2ff; color: #1a56db; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 500; }
+  .tag-org { background: #f0fdf4; color: #166534; }
+  .tag-status { background: #fef3c7; color: #92400e; }
+  .tag-cond { background: #fce7f3; color: #9d174d; }
+  .field-group { font-size: 0.85rem; color: #555; margin-bottom: 4px; }
+  .field-group strong { color: #333; }
+  .secondary-ids { font-size: 0.8rem; color: #666; }
+  .pagination { text-align: center; margin-top: 20px; }
+  .pagination a { display: inline-block; background: #fff; padding: 8px 20px; border-radius: 8px; text-decoration: none; color: #1a56db; border: 1px solid #d1d5db; font-weight: 500; }
+  .pagination a:hover { background: #f9fafb; }
+  .no-results { text-align: center; padding: 40px; color: #888; }
+  .badge { display: inline-block; font-size: 0.7rem; padding: 1px 6px; border-radius: 3px; font-weight: 500; }
+  .badge-yes { background: #dcfce7; color: #166534; }
+  .badge-no { background: #fee2e2; color: #991b1b; }
+  .study-card { position: relative; }
+  .row-eq { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .row-eq .field { flex: 1; min-width: 280px; }
+  #map { height: 250px; border-radius: 10px; margin-top: 8px; border: 1px solid #e5e7eb; z-index: 0; }
+  .leaflet-container { border-radius: 10px; }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div class="container">
+  <h1>🔬 ClinicalTrials.gov</h1>
+  <p class="subtitle">Buscador de ensayos clínicos con traducción automática español → inglés</p>
+
+  <form class="search-box" action="/search" method="get">
+    <div class="row">
+      <div class="field">
+        <label>Texto libre</label>
+        <input type="text" name="q" placeholder="cáncer de pulmón, diabetes..." value="{{ q }}">
+        <div class="help">Busca en todos los campos (se traduce automáticamente del español)</div>
+      </div>
+      <div class="field">
+        <label>Condición / Enfermedad</label>
+        <input type="text" name="cond" placeholder="cáncer, diabetes tipo 2..." value="{{ cond }}">
+        <div class="help">Busca específicamente por condición (se traduce automáticamente)</div>
+      </div>
+    </div>
+    <div class="row-eq">
+      <div class="field">
+        <label>Estado</label>
+        <select name="status">
+          <option value="">Todos</option>
+          <option value="RECRUITING" {% if status == "RECRUITING" %}selected{% endif %}>Reclutando</option>
+          <option value="ACTIVE_NOT_RECRUITING" {% if status == "ACTIVE_NOT_RECRUITING" %}selected{% endif %}>Activo (no recluta)</option>
+          <option value="COMPLETED" {% if status == "COMPLETED" %}selected{% endif %}>Completado</option>
+          <option value="NOT_YET_RECRUITING" {% if status == "NOT_YET_RECRUITING" %}selected{% endif %}>No recluta aún</option>
+          <option value="TERMINATED" {% if status == "TERMINATED" %}selected{% endif %}>Terminado</option>
+          <option value="SUSPENDED" {% if status == "SUSPENDED" %}selected{% endif %}>Suspendido</option>
+          <option value="WITHDRAWN" {% if status == "WITHDRAWN" %}selected{% endif %}>Retirado</option>
+        </select>
+
+        <div style="margin-top:10px;">
+          <label style="font-size:0.8rem;font-weight:600;color:#555;">Criterios de elegibilidad</label>
+          <div style="background:#f9fafb;border-radius:8px;padding:12px;margin-top:4px;border:1px solid #e5e7eb;">
+            <div style="margin-bottom:8px;">
+              <div style="font-size:0.8rem;font-weight:600;color:#555;margin-bottom:4px;">Sexo</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <label style="font-weight:400;font-size:0.85rem;"><input type="radio" name="sex" value="" {{ 'checked' if not sex else '' }}> Todos</label>
+                <label style="font-weight:400;font-size:0.85rem;"><input type="radio" name="sex" value="ALL" {{ 'checked' if sex == 'ALL' else '' }}> Todos (ALL)</label>
+                <label style="font-weight:400;font-size:0.85rem;"><input type="radio" name="sex" value="MALE" {{ 'checked' if sex == 'MALE' else '' }}> Masculino</label>
+                <label style="font-weight:400;font-size:0.85rem;"><input type="radio" name="sex" value="FEMALE" {{ 'checked' if sex == 'FEMALE' else '' }}> Femenino</label>
+              </div>
+            </div>
+            <div style="margin-bottom:8px;">
+              <div style="font-size:0.8rem;font-weight:600;color:#555;margin-bottom:4px;">Grupos etarios</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <label style="font-weight:400;font-size:0.85rem;"><input type="checkbox" name="stdAges" value="CHILD" {{ 'checked' if 'CHILD' in stdAges else '' }}> Niño</label>
+                <label style="font-weight:400;font-size:0.85rem;"><input type="checkbox" name="stdAges" value="ADULT" {{ 'checked' if 'ADULT' in stdAges else '' }}> Adulto</label>
+                <label style="font-weight:400;font-size:0.85rem;"><input type="checkbox" name="stdAges" value="OLDER_ADULT" {{ 'checked' if 'OLDER_ADULT' in stdAges else '' }}> Adulto mayor</label>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;">
+              <div>
+                <div style="font-size:0.8rem;font-weight:600;color:#555;margin-bottom:2px;">Edad min</div>
+                <input type="text" name="minAge" placeholder="18 Years" value="{{ minAge }}" style="width:110px;padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+              </div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:600;color:#555;margin-bottom:2px;">Edad max</div>
+                <input type="text" name="maxAge" placeholder="65 Years" value="{{ maxAge }}" style="width:110px;padding:6px 10px;border:1px solid #d1d5db;border-radius:6px;font-size:0.85rem;">
+              </div>
+              <label style="font-weight:400;font-size:0.85rem;display:flex;align-items:center;gap:4px;padding-bottom:2px;">
+                <input type="checkbox" name="healthy" value="true" {{ 'checked' if healthy == 'true' else '' }}>
+                Solo sanos
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Proximidad geográfica (Santa Fe)</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:0.85rem;color:#555;white-space:nowrap;">-31.6415591, -60.7015315</span>
+          <span style="font-size:0.85rem;color:#888;">a</span>
+          <input type="text" name="geo_dist" placeholder="100km" value="{{ geo_dist or '100km' }}" style="width:100px;padding:8px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:0.9rem;">
+        </div>
+        <div class="help">Radio de búsqueda alrededor de Santa Fe. Ej: 50km, 100km, 200km, 50mi</div>
+        <div id="map"></div>
+      </div>
+    </div>
+
+    <button type="submit">Buscar</button>
+  </form>
+
+  {% if error is defined %}
+    <div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:16px;border-radius:8px;margin-bottom:16px;">{{ error }}</div>
+  {% endif %}
+
+  {% if results is defined %}
+    <div class="results-info">
+      {% if results %}
+        Mostrando {{ results|length }} de {{ total_count }} resultados
+        {% if next_token %}<a href="/search?q={{ q }}&cond={{ cond }}&status={{ status }}&geo_dist={{ geo_dist }}&sex={{ sex }}&healthy={{ healthy }}&minAge={{ minAge }}&maxAge={{ maxAge }}{% for a in stdAges %}&stdAges={{ a }}{% endfor %}&page={{ next_token }}&pageSize=10" style="float:right;font-size:0.85rem;color:#1a56db;">Siguiente →</a>{% endif %}
+      {% else %}
+        No se encontraron resultados
+      {% endif %}
+    </div>
+
+    {% for r in results %}
+    <div class="study-card">
+      <div class="meta">
+        <span class="tag">{{ r.nctId }}</span>
+        {% if r.status %}<span class="tag tag-status">{{ r.status }}</span>{% endif %}
+        {% if r.orgFullName %}<span class="tag tag-org">{{ r.orgFullName[:50] }}</span>{% endif %}
+      </div>
+      <h3><a href="/study/{{ r.nctId }}">{{ r.briefTitle }}</a></h3>
+
+      <div class="field-group">
+        <strong>Condiciones:</strong>
+        {% for c in r.conditions %}
+          <span class="tag tag-cond">{{ c }}</span>
+        {% endfor %}
+      </div>
+
+      {% if r.keywords %}
+      <div class="field-group"><strong>Keywords:</strong> {{ r.keywords|join(", ") }}</div>
+      {% endif %}
+
+      {% if r.secondaryIds %}
+      <div class="secondary-ids">
+        <strong>IDs secundarios:</strong>
+        {% for sid in r.secondaryIds %}
+          {{ sid.get("id","") }}{% if sid.get("domain") %} ({{ sid.get("domain") }}){% endif %}{% if not loop.last %}, {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="field-group">
+        <strong>Elegibilidad:</strong>
+        Sexo: {{ r.sex if r.sex else "No especificado" }},
+        Edad: {{ r.minimumAge if r.minimumAge else "-" }} a {{ r.maximumAge if r.maximumAge else "-" }},
+        Voluntarios sanos: <span class="badge {{ 'badge-yes' if r.healthyVolunteers else 'badge-no' }}">{{ "Sí" if r.healthyVolunteers else "No" }}</span>
+        {% if r.stdAges %} | Grupos etarios: {{ r.stdAges|join(", ") }}{% endif %}
+      </div>
+    </div>
+    {% endfor %}
+
+    {% if next_token %}
+    <div class="pagination">
+      <a href="/search?q={{ q }}&cond={{ cond }}&status={{ status }}&geo_dist={{ geo_dist }}&sex={{ sex }}&healthy={{ healthy }}&minAge={{ minAge }}&maxAge={{ maxAge }}{% for a in stdAges %}&stdAges={{ a }}{% endfor %}&page={{ next_token }}&pageSize=10">Siguiente página →</a>
+    </div>
+    {% endif %}
+  {% endif %}
+</div>
+
+<script>
+const LAT = -31.6415591, LNG = -60.7015315;
+const map = L.map('map', { zoomControl: false }).setView([LAT, LNG], 8);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OSM' }).addTo(map);
+L.control.zoom({ position: 'topright' }).addTo(map);
+
+const marker = L.marker([LAT, LNG]).addTo(map).bindPopup('Santa Fe');
+
+function parseMeters(val) {
+  if (!val) return 100000;
+  const m = val.match(/^(\d+\.?\d*)\s*(km|mi)?$/i);
+  if (!m) return 100000;
+  const num = parseFloat(m[1]);
+  const unit = (m[2] || 'km').toLowerCase();
+  return unit === 'mi' ? num * 1609.34 : num * 1000;
+}
+
+let circle;
+function updateCircle() {
+  const input = document.querySelector('input[name="geo_dist"]');
+  const dist = parseMeters(input ? input.value : '100km');
+  if (circle) map.removeLayer(circle);
+  circle = L.circle([LAT, LNG], { radius: dist, color: '#1a56db', fillColor: '#1a56db', fillOpacity: 0.08, weight: 2 }).addTo(map);
+  map.fitBounds(circle.getBounds().pad(0.1));
+}
+
+document.querySelector('input[name="geo_dist"]')?.addEventListener('input', updateCircle);
+updateCircle();
+</script>
+</body>
+</body>
+</html>

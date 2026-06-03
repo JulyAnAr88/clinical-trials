@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ s.nctId }} - {{ s.briefTitle[:80] }}</title>
+<link rel="shortcut icon" href="https://cedirssf.com/wp-content/uploads/2025/09/cropped-PNGG-LOGO-2-e1757354924472-32x32.png" type="image/x-icon">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, -apple-system, sans-serif; background: #f5f7fa; color: #222; line-height: 1.6; }
+  .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+  .back { margin-bottom: 16px; }
+  .back a { color: #1a56db; text-decoration: none; font-size: 0.9rem; }
+  .back a:hover { text-decoration: underline; }
+  h1 { font-size: 1.3rem; color: #111; margin-bottom: 6px; }
+  .nct-badge { color: #1a56db; font-weight: 600; font-size: 0.9rem; margin-bottom: 16px; }
+  .section { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 2px rgba(0,0,0,.08); margin-bottom: 16px; }
+  .section h2 { font-size: 1.1rem; color: #1a56db; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 2px solid #eef2ff; display: flex; align-items: center; gap: 8px; }
+  .section-h2-wrap { display: flex; align-items: center; gap: 8px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .tag { background: #eef2ff; color: #1a56db; padding: 2px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 500; }
+  .tag-status { background: #fef3c7; color: #92400e; }
+  .tag-org { background: #f0fdf4; color: #166534; }
+  .field { margin-bottom: 10px; }
+  .field-label { font-size: 0.8rem; font-weight: 600; color: #666; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 2px; }
+  .field-value { font-size: 0.95rem; color: #222; }
+  .cond-list { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cond-tag { background: #fce7f3; color: #9d174d; padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; }
+  .badge { display: inline-block; font-size: 0.75rem; padding: 2px 8px; border-radius: 4px; font-weight: 500; }
+  .badge-yes { background: #dcfce7; color: #166534; }
+  .badge-no { background: #fee2e2; color: #991b1b; }
+  pre.eligibility { white-space: pre-wrap; font-family: inherit; font-size: 0.9rem; background: #f9fafb; padding: 12px; border-radius: 8px; border: 1px solid #e5e7eb; }
+  .location { padding: 8px 0; border-bottom: 1px solid #f3f4f6; }
+  .location:last-child { border-bottom: none; }
+  .location .loc-name { font-weight: 500; }
+  .location .loc-detail { font-size: 0.85rem; color: #666; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+  .tl-btn { display: inline-block; background: #1a56db; color: #fff; border: none; border-radius: 6px; padding: 3px 10px; font-size: 0.7rem; cursor: pointer; font-weight: 600; white-space: nowrap; }
+  .tl-btn:hover { background: #1648c0; }
+  .tl-btn.loading { opacity: 0.5; pointer-events: none; }
+  .tl-btn.done { background: #16a34a; }
+  .loc-search { width: 100%; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 0.85rem; margin-bottom: 10px; }
+  .loc-search:focus { outline: none; border-color: #1a56db; box-shadow: 0 0 0 3px rgba(26,86,219,.15); }
+  .loc-toggle { background: none; border: 1px solid #d1d5db; border-radius: 6px; padding: 4px 12px; font-size: 0.8rem; cursor: pointer; color: #555; font-weight: 500; }
+  .loc-toggle:hover { background: #f3f4f6; }
+  .loc-body { overflow: hidden; transition: max-height 0.2s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="back"><a href="/">← Volver a resultados</a></div>
+
+  <div class="meta">
+    <span class="tag">{{ s.nctId }}</span>
+    <span class="tag tag-status">{{ s.status }}</span>
+    {% if s.orgFullName %}<span class="tag tag-org">{{ s.orgFullName[:60] }}</span>{% endif %}
+    {% if s.studyType %}<span class="tag">{{ s.studyType }}</span>{% endif %}
+  </div>
+
+  <h1>{{ s.briefTitle }}</h1>
+  {% if s.officialTitle and s.officialTitle != s.briefTitle %}
+    <p style="font-size:0.85rem;color:#888;margin-bottom:16px;">{{ s.officialTitle }}</p>
+  {% endif %}
+
+  <div class="section">
+    <h2>Identificación</h2>
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-label">NCT ID</div>
+        <div class="field-value">{{ s.nctId }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Organización</div>
+        <div class="field-value">{{ s.orgFullName }} {% if s.orgClass %}({{ s.orgClass }}){% endif %}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Sponsor</div>
+        <div class="field-value">{{ s.leadSponsor }}{% if s.leadSponsorClass %} ({{ s.leadSponsorClass }}){% endif %}</div>
+      </div>
+    </div>
+    {% if s.secondaryIds %}
+    <div class="field">
+      <div class="field-label">IDs Secundarios</div>
+      <div class="field-value">
+        {% for sid in s.secondaryIds %}
+          <span class="tag">{{ sid.get("id","") }}{% if sid.get("domain") %} [{{ sid.get("domain") }}]{% endif %}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="section">
+    <h2><span>Condiciones y Keywords</span> <button class="tl-btn" onclick="translateSection(this)">🌐 ES</button></h2>
+    <div class="field">
+      <div class="field-label">Condiciones</div>
+      <div class="field-value cond-list">
+        {% for c in s.conditions %}
+          <span class="cond-tag">{{ c }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    {% if s.keywords %}
+    <div class="field">
+      <div class="field-label">Keywords</div>
+      <div class="field-value">{{ s.keywords|join(", ") }}</div>
+    </div>
+    {% endif %}
+    {% if s.phase %}
+    <div class="field">
+      <div class="field-label">Fase</div>
+      <div class="field-value">{{ s.phase|join(", ") }}</div>
+    </div>
+    {% endif %}
+    {% if s.enrollment %}
+    <div class="field">
+      <div class="field-label">Participantes</div>
+      <div class="field-value">{{ s.enrollment }}</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="section">
+    <h2><span>Elegibilidad</span> <button class="tl-btn" onclick="translateSection(this)">🌐 ES</button></h2>
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-label">Sexo</div>
+        <div class="field-value">{{ s.sex if s.sex else "Todos" }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Edad</div>
+        <div class="field-value">{{ s.minimumAge if s.minimumAge else "-" }} a {{ s.maximumAge if s.maximumAge else "-" }}</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Voluntarios sanos</div>
+        <div class="field-value"><span class="badge {{ 'badge-yes' if s.healthyVolunteers else 'badge-no' }}">{{ "Sí" if s.healthyVolunteers else "No" }}</span></div>
+      </div>
+      <div class="field">
+        <div class="field-label">Grupos etarios</div>
+        <div class="field-value">{% if s.stdAges %}{{ s.stdAges|join(", ") }}{% else %}-{% endif %}</div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;">
+      <div class="field-label">Criterios de elegibilidad</div>
+      <pre class="eligibility">{{ s.eligibilityCriteria if s.eligibilityCriteria else "No disponible" }}</pre>
+    </div>
+  </div>
+
+  {% if s.briefSummary or s.detailedDescription %}
+  <div class="section">
+    <h2><span>Descripción</span> <button class="tl-btn" onclick="translateSection(this)">🌐 ES</button></h2>
+    {% if s.briefSummary %}
+    <div class="field">
+      <div class="field-label">Resumen</div>
+      <div class="field-value">{{ s.briefSummary }}</div>
+    </div>
+    {% endif %}
+    {% if s.detailedDescription %}
+    <div class="field">
+      <div class="field-label">Descripción detallada</div>
+      <div class="field-value" style="font-size:0.9rem;">{{ s.detailedDescription }}</div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if s.locations %}
+  <div class="section">
+    <h2 style="display:flex;align-items:center;gap:8px;">
+      <span>Ubicaciones ({{ s.locations|length }})</span>
+      <button class="loc-toggle" onclick="toggleLocations(this)" type="button">Mostrar</button>
+    </h2>
+    <div class="loc-body" id="locBody" style="display:none;">
+      <input class="loc-search" id="locSearch" type="text" placeholder="Buscar por ciudad, país, instituto..." oninput="filterLocations()">
+      <div id="locList">
+      {% for loc in s.locations %}
+      <div class="location" data-search="{{ (loc.get('facility','') + ' ' + loc.get('city','') + ' ' + loc.get('state','') + ' ' + loc.get('country',''))|lower }}">
+        <div class="loc-name">{{ loc.get("facility","") }}</div>
+        <div class="loc-detail">
+          {{ loc.get("city","") }}{% if loc.get("state") %}, {{ loc.get("state") }}{% endif %}{% if loc.get("country") %} - {{ loc.get("country") }}{% endif %}
+          {% if loc.get("status") %}[{{ loc.get("status") }}]{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function toggleLocations(btn) {
+  const body = document.getElementById('locBody');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? 'block' : 'none';
+  btn.textContent = hidden ? 'Ocultar' : 'Mostrar';
+}
+
+function filterLocations() {
+  const q = document.getElementById('locSearch').value.toLowerCase();
+  document.querySelectorAll('#locList .location').forEach(el => {
+    el.style.display = el.dataset.search.includes(q) ? '' : 'none';
+  });
+}
+</script>
+<script>
+async function translateSection(btn) {
+  if (btn.classList.contains('loading')) return;
+  btn.classList.add('loading');
+
+  const section = btn.closest('.section') || btn.closest('div');
+  const texts = [];
+  const els = [];
+
+  section.querySelectorAll('.field-value, .field-value p, .field-value span, pre.eligibility, .loc-name, .loc-detail').forEach(el => {
+    const txt = el.textContent.trim();
+    if (txt && txt.length > 2 && !txt.startsWith('http') && !txt.startsWith('NCT') && txt !== '-' && txt !== 'No disponible') {
+      texts.push(txt);
+      els.push(el);
+    }
+  });
+
+  if (!texts.length) { btn.classList.remove('loading'); return; }
+
+  try {
+    const resp = await fetch('/translate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ texts })
+    });
+    const data = await resp.json();
+    let changed = false;
+    data.translations.forEach((t, i) => {
+      if (t && t !== texts[i] && els[i]) {
+        els[i].textContent = t;
+        changed = true;
+      }
+    });
+    if (changed) {
+      btn.textContent = '🔄 Original';
+      btn.classList.add('done');
+      btn.onclick = function() { location.reload(); };
+    }
+  } catch(e) {
+    console.error(e);
+    alert('Error al traducir');
+  }
+  btn.classList.remove('loading');
+}
+</script>
+</body>
+</html>
